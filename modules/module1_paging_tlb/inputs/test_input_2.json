@@ -1,0 +1,12 @@
+
+{
+    "page_size": 512,
+    "tlb_capacity": 2,
+    "page_table": [
+        {"virtual_page": 0, "physical_frame": 3},
+        {"virtual_page": 1, "physical_frame": 6},
+        {"virtual_page": 2, "physical_frame": 1},
+        {"virtual_page": 3, "physical_frame": 4}
+    ],
+    "test_addresses": [100, 700, 1200, 700, 100]
+}
