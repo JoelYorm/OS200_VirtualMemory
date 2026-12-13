@@ -26,11 +26,11 @@ The main objectives are to:
 
 ## 3. Project Members and Responsibilities
 
-| Member | Module | Responsibility |
-|---|---|---|
-| Prince Yirenkyi | Module 1 | Paging Address Translation with TLB |
-| Kwame Joel Yorm | Module 2 | Page Replacement Algorithms |
-| Abitty Samuel Kekeli | Module 3 | Belady's Anomaly |
+| Member               | Module   | Responsibility                      |
+| -------------------- | -------- | ----------------------------------- |
+| Prince Yirenkyi      | Module 1 | Paging Address Translation with TLB |
+| Kwame Joel Yorm      | Module 2 | Page Replacement Algorithms         |
+| Abitty Samuel Kekeli | Module 3 | Belady's Anomaly                    |
 
 Each member is responsible for implementing, testing, documenting, and explaining their assigned module.
 
@@ -88,6 +88,7 @@ Features include:
 - Step-by-step FIFO frame table.
 - Page fault and page hit totals.
 - Graphical visualization of page faults against the number of frames.
+- Graphical highlighting of Belady's anomaly points.
 
 The module uses the following page reference sequence:
 
@@ -98,11 +99,11 @@ The module uses the following page reference sequence:
 For this sequence, the simulation demonstrates:
 
 | Number of Frames | FIFO Page Faults |
-|---:|---:|
-| 1 | 12 |
-| 2 | 12 |
-| 3 | 9 |
-| 4 | 10 |
+| ---------------: | ---------------: |
+|                1 |               12 |
+|                2 |               12 |
+|                3 |                9 |
+|                4 |               10 |
 
 The results demonstrate Belady's anomaly because increasing the number of frames from 3 to 4 increases the number of page faults from 9 to 10.
 
@@ -219,6 +220,7 @@ The central menu provides the following options:
 - Detects and reports Belady's anomaly when it occurs.
 - Displays a step-by-step FIFO frame table for a selected frame count.
 - Generates a graph showing page faults against the number of frames.
+- Highlights points where Belady's anomaly occurs.
 
 ### Option 0: Exit
 
@@ -236,7 +238,7 @@ Run:
 python -m unittest discover -s tests -v
 ```
 
-At the current integration checkpoint, this test suite reports **25 passing tests**.
+The test suite currently reports **37 passing tests**.
 
 These tests cover:
 
@@ -246,6 +248,8 @@ These tests cover:
 - FIFO frame comparison.
 - Invalid frame count handling.
 - Cases where Belady's anomaly does not occur.
+- Graph input validation.
+- Edge cases involving invalid or non-consecutive frame counts.
 
 ### Module 1 Tests
 
@@ -267,22 +271,22 @@ These tests cover:
 
 ### Overall Test Results
 
-| Test Suite | Passing Tests |
-|---|---:|
-| Module 2, Input Loader, and Module 3 | 25 |
-| Module 1 | 5 |
-| **Total** | **30** |
+| Test Suite                           | Passing Tests |
+| ------------------------------------ | ------------: |
+| Module 2, Input Loader, and Module 3 |            37 |
+| Module 1                             |             5 |
+| **Total**                            |        **42** |
 
-All 30 tests passed when the two test suites were executed separately.
+All 42 tests passed when the two test suites were executed separately.
 
 ## 10. Test Cases
 
 Module 2 includes three JSON test cases:
 
-| Test Case | Description |
-|---|---|
-| test_case_1.json | Basic page replacement test |
-| test_case_2.json | Classic page replacement comparison |
+| Test Case        | Description                                      |
+| ---------------- | ------------------------------------------------ |
+| test_case_1.json | Basic page replacement test                      |
+| test_case_2.json | Classic page replacement comparison              |
 | test_case_3.json | Edge case involving one frame and repeated pages |
 
 Module 1 also includes JSON inputs for address translation testing, including an edge case.
@@ -309,11 +313,11 @@ Module 2 compares the four page replacement algorithms using total page faults, 
 For test case 2 using three frames, the results are:
 
 | Algorithm | Page Faults | Page Hits | Fault Rate | Hit Rate |
-|---|---:|---:|---:|---:|
-| FIFO | 10 | 3 | 76.92% | 23.08% |
-| LRU | 9 | 4 | 69.23% | 30.77% |
-| Optimal | 7 | 6 | 53.85% | 46.15% |
-| Clock | 9 | 4 | 69.23% | 30.77% |
+| --------- | ----------: | --------: | ---------: | -------: |
+| FIFO      |          10 |         3 |     76.92% |   23.08% |
+| LRU       |           9 |         4 |     69.23% |   30.77% |
+| Optimal   |           7 |         6 |     53.85% |   46.15% |
+| Clock     |           9 |         4 |     69.23% |   30.77% |
 
 The results show that Optimal Page Replacement produces the fewest page faults for this particular test case.
 
@@ -333,7 +337,7 @@ The simulation produces 9 page faults with 3 frames and 10 page faults with 4 fr
 
 This demonstrates Belady's anomaly.
 
-A graph is generated to visualize the relationship between the number of frames and the number of FIFO page faults.
+A graph is generated to visualize the relationship between the number of frames and the number of FIFO page faults. Anomaly points are highlighted to make the increase in page faults easier to identify.
 
 ## 13. Version Control and Collaboration
 
@@ -361,4 +365,4 @@ The simulator demonstrates address translation, TLB operations, four page replac
 
 Step-by-step simulation tables, performance statistics, graphical visualizations, and unit tests help users understand and evaluate the behaviour of the implemented memory management techniques.
 
-The successful execution of the integrated application and its 30 passing unit tests provides evidence that the implemented modules are functioning at the current integration checkpoint.
+The successful execution of the integrated application and its **42 passing unit tests** provides evidence that the implemented modules are functioning at the current integration checkpoint.
