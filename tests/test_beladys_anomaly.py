@@ -103,7 +103,14 @@ class TestBeladysAnomaly(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             save_fifo_fault_graph(results)
-    
+
+    def test_graph_negative_page_faults(self):
+        results = [
+            {"frames": 1, "page_faults": -5}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
     
 if __name__ == "__main__":
     unittest.main()
