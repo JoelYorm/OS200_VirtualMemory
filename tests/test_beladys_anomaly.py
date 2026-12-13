@@ -120,5 +120,14 @@ class TestBeladysAnomaly(unittest.TestCase):
         with self.assertRaises(ValueError):
             save_fifo_fault_graph(results)        
     
+    def test_graph_non_consecutive_frame_counts(self):
+        results = [
+            {"frames": 1, "page_faults": 12},
+            {"frames": 3, "page_faults": 9}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
+    
 if __name__ == "__main__":
     unittest.main()

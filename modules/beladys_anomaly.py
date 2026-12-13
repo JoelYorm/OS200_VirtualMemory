@@ -138,6 +138,15 @@ def save_fifo_fault_graph(results, output_path="beladys_anomaly.png"):
         if type(row["page_faults"]) is not int or row["page_faults"] < 0:
             raise ValueError("Page faults must be a non-negative integer.")
 
+    # Check that frame counts are consecutive and start at 1.
+    for index, row in enumerate(results):
+        expected_frames = index + 1
+
+        if row["frames"] != expected_frames:
+            raise ValueError(
+                "Frame counts must be consecutive and start at 1."
+            )
+
     import matplotlib.pyplot as plt
 
     frames = [row["frames"] for row in results]
