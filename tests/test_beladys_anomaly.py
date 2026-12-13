@@ -112,5 +112,13 @@ class TestBeladysAnomaly(unittest.TestCase):
         with self.assertRaises(ValueError):
             save_fifo_fault_graph(results)
     
+    def test_graph_invalid_frame_count(self):
+        results = [
+            {"frames": 0, "page_faults": 5}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)        
+    
 if __name__ == "__main__":
     unittest.main()
