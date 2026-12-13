@@ -1,8 +1,16 @@
 
 """
 Virtual Memory Simulator
-Main Program
+Central Main Program
+
+Modules:
+1. Paging Address Translation with TLB
+2. Page Replacement Algorithms
 """
+
+import subprocess
+import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
@@ -14,6 +22,9 @@ from modules.page_replacement import (
     optimal_page_replacement,
     clock_page_replacement
 )
+
+
+PROJECT_DIR = Path(__file__).resolve().parent
 
 
 def display_frame_history(result):
@@ -38,12 +49,13 @@ def display_frame_history(result):
     print("Total hits:", result["page_hits"])
 
 
-def main():
-    print("=" * 45)
-    print("       VIRTUAL MEMORY SIMULATOR")
+def run_page_replacement():
+    """Run Module 2: Page Replacement."""
+
+    print("\n" + "=" * 45)
+    print("       PAGE REPLACEMENT MODULE")
     print("=" * 45)
 
-    # Select test case
     while True:
         try:
             choice = int(input("Select test case (1, 2, or 3): "))
@@ -56,15 +68,13 @@ def main():
         except ValueError:
             print("Invalid input. Enter a number.")
 
-    # Load selected test case
-    file_path = f"data/test_case_{choice}.json"
+    file_path = PROJECT_DIR / "data" / f"test_case_{choice}.json"
     pages, default_frames = load_test_case(file_path)
 
     print("\nSelected Test Case:", choice)
     print("Page Reference Sequence:", pages)
     print("Default Number of Frames:", default_frames)
 
-    # Change frame count
     while True:
         frame_input = input(
             "\nEnter number of frames "
@@ -88,7 +98,6 @@ def main():
 
     print("\nUsing", frames, "frames.")
 
-    # Run all algorithms
     algorithm_functions = [
         fifo_page_replacement,
         lru_page_replacement,
@@ -101,11 +110,9 @@ def main():
         for algorithm in algorithm_functions
     ]
 
-    # Display frame histories
     for result in detailed_results:
         display_frame_history(result)
 
-    # Compare algorithms
     results = compare_algorithms(pages, frames)
 
     print("\n" + "=" * 60)
@@ -121,7 +128,6 @@ def main():
             f'Hit rate: {result["hit_rate"]}%'
         )
 
-    # Create chart
     algorithms = [result["algorithm"] for result in results]
     faults = [result["page_faults"] for result in results]
 
@@ -147,11 +153,53 @@ def main():
     plt.tight_layout()
 
     chart_name = f"page_fault_comparison_case_{choice}.png"
-    plt.savefig(chart_name)
+    plt.savefig(PROJECT_DIR / chart_name)
 
     print("\nChart saved as", chart_name)
 
     plt.show()
+
+
+def run_paging_tlb():
+    """Run Module 1: Paging Address Translation with TLB."""
+
+    print("\nStarting Module 1: Paging Address Translation with TLB...")
+
+    module_directory = PROJECT_DIR / "modules" / "module1_paging_tlb"
+
+    subprocess.run(
+        [sys.executable, "main.py"],
+        cwd=module_directory,
+        check=False
+    )
+
+
+def main():
+    """Display the central simulator menu."""
+
+    while True:
+        print("\n" + "=" * 50)
+        print("          VIRTUAL MEMORY SIMULATOR")
+        print("=" * 50)
+        print("1. Paging Address Translation with TLB")
+        print("2. Page Replacement Algorithms")
+        print("0. Exit")
+        print("=" * 50)
+
+        choice = input("Select a module: ").strip()
+
+        if choice == "1":
+            run_paging_tlb()
+
+        elif choice == "2":
+            run_page_replacement()
+
+        elif choice == "0":
+            print("\nExiting Virtual Memory Simulator. Goodbye!")
+            break
+
+        else:
+            print("\nInvalid selection. Please choose 1, 2, or 0.")
 
 
 if __name__ == "__main__":
