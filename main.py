@@ -6,6 +6,7 @@ Central Main Program
 Modules:
 1. Paging Address Translation with TLB
 2. Page Replacement Algorithms
+3. Belady's Anomaly Analysis
 """
 
 import subprocess
@@ -21,6 +22,14 @@ from modules.page_replacement import (
     lru_page_replacement,
     optimal_page_replacement,
     clock_page_replacement
+)
+
+from modules.beladys_anomaly import (
+    compare_fifo_frames,
+    find_beladys_anomaly,
+    print_anomaly_results,
+    print_fifo_frame_table,
+    save_fifo_fault_graph
 )
 
 
@@ -160,6 +169,53 @@ def run_page_replacement():
     plt.show()
 
 
+def run_beladys_anomaly():
+    """Run Module 3: Belady's Anomaly."""
+
+    print("\n" + "=" * 45)
+    print("       BELADY'S ANOMALY MODULE")
+    print("=" * 45)
+
+    file_path = PROJECT_DIR / "data" / "belady_anomaly.json"
+    pages, default_frames = load_test_case(file_path)
+
+    print("\nPage Reference Sequence:", pages)
+
+    while True:
+        try:
+            max_frames = int(input("Enter maximum number of frames to test: "))
+
+            if max_frames > 0:
+                break
+
+            print("Enter a number greater than zero.")
+
+        except ValueError:
+            print("Please enter a valid whole number.")
+
+    results = compare_fifo_frames(pages, max_frames)
+
+    anomalies = find_beladys_anomaly(results)
+
+    print_anomaly_results(results, anomalies)
+
+    while True:
+        try:
+            frame_count = int(input("\nEnter frames for the step-by-step table: "))
+
+            if 1 <= frame_count <= max_frames:
+                break
+
+            print(f"Enter a number between 1 and {max_frames}.")
+
+        except ValueError:
+            print("Please enter a valid whole number.")
+
+    print_fifo_frame_table(pages, frame_count)
+
+    save_fifo_fault_graph(results)
+
+
 def run_paging_tlb():
     """Run Module 1: Paging Address Translation with TLB."""
 
@@ -183,23 +239,27 @@ def main():
         print("=" * 50)
         print("1. Paging Address Translation with TLB")
         print("2. Page Replacement Algorithms")
+        print("3. Belady's Anomaly Analysis")
         print("0. Exit")
         print("=" * 50)
 
         choice = input("Select a module: ").strip()
 
         if choice == "1":
-            run_paging_tlb()
+           run_paging_tlb()
 
         elif choice == "2":
-            run_page_replacement()
+           run_page_replacement()
+
+        elif choice == "3":
+            run_beladys_anomaly()
 
         elif choice == "0":
             print("\nExiting Virtual Memory Simulator. Goodbye!")
             break
 
         else:
-            print("\nInvalid selection. Please choose 1, 2, or 0.")
+            print("\nInvalid selection. Please choose 1, 2, 3, or 0.")
 
 
 if __name__ == "__main__":

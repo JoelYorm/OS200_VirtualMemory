@@ -1,0 +1,5 @@
+{
+    "description": "Classic reference sequence demonstrating Belady's Anomaly",
+    "pages": [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5],
+    "num_frames": 3
+}
