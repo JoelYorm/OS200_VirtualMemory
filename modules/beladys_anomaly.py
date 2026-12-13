@@ -28,7 +28,23 @@ def compare_fifo_frames(pages, max_frames):
 def find_beladys_anomaly(results):
     """Detect Belady's Anomaly."""
 
+    if not isinstance(results, list):
+        raise ValueError("Results must be provided as a list.")
+
     anomalies = []
+
+    for row in results:
+        if not isinstance(row, dict):
+            raise ValueError("Each result must be a dictionary.")
+
+        if "frames" not in row or "page_faults" not in row:
+            raise ValueError("Each result must contain frames and page_faults.")
+
+        if type(row["frames"]) is not int or row["frames"] <= 0:
+            raise ValueError("Frame count must be a positive integer.")
+
+        if type(row["page_faults"]) is not int or row["page_faults"] < 0:
+            raise ValueError("Page faults must be a non-negative integer.")
 
     for previous, current in zip(results, results[1:]):
         if current["page_faults"] > previous["page_faults"]:
