@@ -149,19 +149,62 @@ def save_fifo_fault_graph(results, output_path="beladys_anomaly.png"):
 
     import matplotlib.pyplot as plt
 
+    # Extract frame counts and page faults.
     frames = [row["frames"] for row in results]
     faults = [row["page_faults"] for row in results]
 
-    plt.figure(figsize=(9, 5))
-    plt.plot(frames, faults, marker="o")
+    # Identify the points where page faults increase.
+    anomaly_frames = []
+    anomaly_faults = []
 
+    for index in range(1, len(faults)):
+        if faults[index] > faults[index - 1]:
+            anomaly_frames.append(frames[index])
+            anomaly_faults.append(faults[index])
+
+    # Create the graph.
+    plt.figure(figsize=(9, 5))
+
+    # Draw the normal FIFO page-fault line.
+    plt.plot(
+        frames,
+        faults,
+        color="blue",
+        marker="o",
+        label="FIFO Page Faults"
+    )
+
+    # Highlight Belady's Anomaly points in red.
+    if anomaly_frames:
+        plt.scatter(
+            anomaly_frames,
+            anomaly_faults,
+            color="red",
+            s=100,
+            label="Belady's Anomaly",
+            zorder=3
+        )
+
+        # Label each anomaly point.
+        for frame, fault in zip(anomaly_frames, anomaly_faults):
+            plt.annotate(
+                "Belady's Anomaly",
+                (frame, fault),
+                textcoords="offset points",
+                xytext=(0, 10),
+                ha="center"
+            )
+
+    # Add graph details.
     plt.title("Belady's Anomaly - FIFO Page Faults")
     plt.xlabel("Number of Frames")
     plt.ylabel("Number of Page Faults")
 
     plt.xticks(frames)
     plt.grid(True)
+    plt.legend()
 
+    # Save and display the graph.
     plt.savefig(output_path)
 
     print(f"\nGraph saved successfully as {output_path}")
