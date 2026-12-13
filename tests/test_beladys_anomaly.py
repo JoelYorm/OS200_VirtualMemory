@@ -2,7 +2,8 @@ import unittest
 
 from modules.beladys_anomaly import (
     compare_fifo_frames,
-    find_beladys_anomaly
+    find_beladys_anomaly,
+    save_fifo_fault_graph
 )
 
 
@@ -81,7 +82,7 @@ class TestBeladysAnomaly(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             find_beladys_anomaly(results)  
-                  
+
     def test_non_consecutive_frame_counts(self):
         results = [
             {"frames": 1, "page_faults": 5},
@@ -91,6 +92,18 @@ class TestBeladysAnomaly(unittest.TestCase):
         with self.assertRaises(ValueError):
             find_beladys_anomaly(results)
 
+    def test_empty_graph_results(self):
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph([])
+    
+    def test_graph_missing_result_keys(self):
+        results = [
+            {"frames": 1}
+        ]
 
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
+    
+    
 if __name__ == "__main__":
     unittest.main()

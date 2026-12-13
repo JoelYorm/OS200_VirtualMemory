@@ -33,12 +33,15 @@ def find_beladys_anomaly(results):
 
     anomalies = []
 
+    # Validate the results.
     for row in results:
         if not isinstance(row, dict):
             raise ValueError("Each result must be a dictionary.")
 
         if "frames" not in row or "page_faults" not in row:
-            raise ValueError("Each result must contain frames and page_faults.")
+            raise ValueError(
+                "Each result must contain frames and page_faults."
+            )
 
         if type(row["frames"]) is not int or row["frames"] <= 0:
             raise ValueError("Frame count must be a positive integer.")
@@ -46,6 +49,7 @@ def find_beladys_anomaly(results):
         if type(row["page_faults"]) is not int or row["page_faults"] < 0:
             raise ValueError("Page faults must be a non-negative integer.")
 
+    # Check that frame counts are consecutive and start at 1.
     for index, row in enumerate(results):
         expected_frames = index + 1
 
@@ -53,7 +57,8 @@ def find_beladys_anomaly(results):
             raise ValueError(
                 "Frame counts must be consecutive and start at 1."
             )
-        
+
+    # Detect increases in page faults.
     for previous, current in zip(results, results[1:]):
         if current["page_faults"] > previous["page_faults"]:
             anomalies.append({
@@ -71,7 +76,6 @@ def print_anomaly_results(results, anomalies):
 
     print("\nFIFO: PAGE FAULTS VS NUMBER OF FRAMES")
     print("-------------------------------------")
-
     print(f'{"Frames":<15} {"Page Faults":<15}')
 
     for row in results:
@@ -97,7 +101,6 @@ def print_fifo_frame_table(pages, frame_count):
 
     print("\nFIFO STEP-BY-STEP FRAME TABLE")
     print("=" * 60)
-
     print(f'{"Page":<12} {"Frames":<25} {"Status":<12}')
     print("-" * 60)
 
@@ -112,8 +115,28 @@ def print_fifo_frame_table(pages, frame_count):
     print("Total page faults:", result["page_faults"])
     print("Total page hits:", result["page_hits"])
 
+
 def save_fifo_fault_graph(results, output_path="beladys_anomaly.png"):
     """Generate a graph showing FIFO page faults for different frame counts."""
+
+    if not isinstance(results, list) or not results:
+        raise ValueError("Results must be a non-empty list.")
+
+    # Validate graph input.
+    for row in results:
+        if not isinstance(row, dict):
+            raise ValueError("Each result must be a dictionary.")
+
+        if "frames" not in row or "page_faults" not in row:
+            raise ValueError(
+                "Each result must contain frames and page_faults."
+            )
+
+        if type(row["frames"]) is not int or row["frames"] <= 0:
+            raise ValueError("Frame count must be a positive integer.")
+
+        if type(row["page_faults"]) is not int or row["page_faults"] < 0:
+            raise ValueError("Page faults must be a non-negative integer.")
 
     import matplotlib.pyplot as plt
 
@@ -121,7 +144,6 @@ def save_fifo_fault_graph(results, output_path="beladys_anomaly.png"):
     faults = [row["page_faults"] for row in results]
 
     plt.figure(figsize=(9, 5))
-
     plt.plot(frames, faults, marker="o")
 
     plt.title("Belady's Anomaly - FIFO Page Faults")
