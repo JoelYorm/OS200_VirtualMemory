@@ -67,7 +67,7 @@ class TestBeladysAnomaly(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             find_beladys_anomaly(results)  
-               
+
     def test_non_dictionary_result(self):
         results = ["invalid"]
 
@@ -80,8 +80,16 @@ class TestBeladysAnomaly(unittest.TestCase):
         ]
 
         with self.assertRaises(ValueError):
-            find_beladys_anomaly(results)        
+            find_beladys_anomaly(results)  
+                  
+    def test_non_consecutive_frame_counts(self):
+        results = [
+            {"frames": 1, "page_faults": 5},
+            {"frames": 3, "page_faults": 7}
+        ]
 
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)
 
 
 if __name__ == "__main__":

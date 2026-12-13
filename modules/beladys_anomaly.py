@@ -46,6 +46,14 @@ def find_beladys_anomaly(results):
         if type(row["page_faults"]) is not int or row["page_faults"] < 0:
             raise ValueError("Page faults must be a non-negative integer.")
 
+    for index, row in enumerate(results):
+        expected_frames = index + 1
+
+        if row["frames"] != expected_frames:
+            raise ValueError(
+                "Frame counts must be consecutive and start at 1."
+            )
+        
     for previous, current in zip(results, results[1:]):
         if current["page_faults"] > previous["page_faults"]:
             anomalies.append({
