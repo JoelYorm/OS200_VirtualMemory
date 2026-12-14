@@ -10,6 +10,78 @@ from tlb import TLB
 from address_translation import AddressTranslator
 
 
+class TestTranslationResultRecording(unittest.TestCase):
+
+    def setUp(self):
+        self.page_table = PageTable()
+        self.page_table.map_page(0, 5)
+        self.page_table.map_page(1, 2)
+        self.page_table.map_page(2, 7)
+        self.page_table.map_page(3, 1)
+
+        self.tlb = TLB(capacity=4)
+
+        self.translator = AddressTranslator(
+            self.page_table,
+            self.tlb,
+            page_size=1024
+        )
+
+    def test_successful_translation_is_recorded(self):
+        self.translator.translate(2500)
+
+        result = self.translator.translation_results[0]
+
+        self.assertEqual(result["virtual_address"], 2500)
+        self.assertEqual(result["virtual_page"], 2)
+        self.assertEqual(result["offset"], 452)
+        self.assertEqual(result["physical_frame"], 7)
+        self.assertEqual(result["physical_address"], 7620)
+        self.assertEqual(result["status"], "TLB MISS")
+
+    def test_tlb_hit_is_recorded(self):
+        self.translator.translate(2500)
+        self.translator.translate(2500)
+
+        result = self.translator.translation_results[1]
+
+        self.assertEqual(result["status"], "TLB HIT")
+        self.assertEqual(result["physical_address"], 7620)
+
+    def test_tlb_miss_is_recorded(self):
+        self.translator.translate(1500)
+
+        result = self.translator.translation_results[0]
+
+        self.assertEqual(result["status"], "TLB MISS")
+        self.assertEqual(result["physical_frame"], 2)
+
+    def test_page_fault_is_recorded(self):
+        self.translator.translate(4500)
+
+        result = self.translator.translation_results[0]
+
+        self.assertEqual(result["virtual_address"], 4500)
+        self.assertEqual(result["virtual_page"], 4)
+        self.assertIsNone(result["physical_frame"])
+        self.assertIsNone(result["physical_address"])
+        self.assertEqual(result["status"], "PAGE FAULT")
+
+    def test_multiple_translations_are_recorded_in_order(self):
+        addresses = [2500, 1500, 4500]
+
+        for address in addresses:
+            self.translator.translate(address)
+
+        recorded_addresses = [
+            result["virtual_address"]
+            for result in self.translator.translation_results
+        ]
+
+        self.assertEqual(recorded_addresses, addresses)
+        self.assertEqual(len(self.translator.translation_results), 3)
+
+
 class TestAddressTranslation(unittest.TestCase):
 
     def setUp(self):
