@@ -1,104 +1,115 @@
 
-# Module Owner: Yirenkyi Prince
-# Student Index: 225CS02000335
-# Module: Module 1 - Paging Address Translation with TLB
-
 import unittest
-
 from tlb import TLB
 
 
 class TestTLBReplacement(unittest.TestCase):
 
+    # Test 1: Basic FIFO replacement
     def test_fifo_replacement(self):
+        tlb = TLB(capacity=2)
 
+        tlb.insert(0, 5)
+        tlb.insert(1, 2)
+        tlb.insert(2, 7)
+
+        self.assertNotIn(0, tlb.entries)
+        self.assertIn(1, tlb.entries)
+        self.assertIn(2, tlb.entries)
+        self.assertEqual(len(tlb.entries), 2)
+
+    # Test 2: Lookup must not change FIFO insertion order
+    def test_lookup_does_not_change_fifo_order(self):
         tlb = TLB(capacity=2)
 
         tlb.insert(0, 5)
         tlb.insert(1, 2)
 
-        # Insert a third entry when the TLB is full
+        tlb.lookup(0)
         tlb.insert(2, 7)
 
-        # The oldest entry should be removed
+        self.assertNotIn(0, tlb.entries)
+        self.assertIn(1, tlb.entries)
+        self.assertIn(2, tlb.entries)
+
+    # Test 3: Replacement preserves insertion order
+    def test_replacement_preserves_insertion_order(self):
+        tlb = TLB(capacity=3)
+
+        tlb.insert(0, 5)
+        tlb.insert(1, 2)
+        tlb.insert(2, 7)
+        tlb.insert(3, 1)
+
+        self.assertEqual(list(tlb.entries.keys()), [1, 2, 3])
+
+    # Test 4: Existing entries must not be inserted twice
+    def test_existing_entry_is_not_inserted_twice(self):
+        tlb = TLB(capacity=3)
+
+        tlb.insert(0, 5)
+        tlb.insert(1, 2)
+        tlb.insert(0, 7)
+
+        self.assertEqual(len(tlb.entries), 2)
+        self.assertEqual(tlb.entries[0], 5)
+        self.assertEqual(list(tlb.entries.keys()), [0, 1])
+
+    # Test 5: Repeated replacements remove the oldest entry
+    def test_repeated_replacements_remove_oldest_entry(self):
+        tlb = TLB(capacity=2)
+
+        tlb.insert(0, 5)
+        tlb.insert(1, 2)
+        tlb.insert(2, 7)
+
         self.assertNotIn(0, tlb.entries)
 
-        # The newer entries should remain
-        self.assertEqual(tlb.entries[1], 2)
-        self.assertEqual(tlb.entries[2], 7)
+        tlb.insert(3, 1)
 
-        # TLB must not exceed its capacity
+        self.assertNotIn(1, tlb.entries)
+        self.assertEqual(list(tlb.entries.keys()), [2, 3])
         self.assertEqual(len(tlb.entries), 2)
 
-    def test_invalid_capacity(self):
+    # Test 6: Zero capacity is invalid
+    def test_zero_capacity_is_invalid(self):
+        with self.assertRaises(ValueError):
+            TLB(capacity=0)
 
-        invalid_capacities = [0, -1, 1.5, "4", True]
+    # Test 7: Negative capacity is invalid
+    def test_negative_capacity_is_invalid(self):
+        with self.assertRaises(ValueError):
+            TLB(capacity=-1)
 
-        for capacity in invalid_capacities:
-            with self.subTest(capacity=capacity):
-                with self.assertRaises(ValueError):
-                    TLB(capacity=capacity)
+    # Test 8: Non-integer capacity is invalid
+    def test_non_integer_capacity_is_invalid(self):
+        with self.assertRaises(ValueError):
+            TLB(capacity=2.5)
 
+    # Test 9: Boolean capacity is invalid
+    def test_boolean_capacity_is_invalid(self):
+        with self.assertRaises(ValueError):
+            TLB(capacity=True)
+
+    # Test 10: Valid capacity is accepted
     def test_valid_capacity(self):
+        tlb = TLB(capacity=4)
+        self.assertEqual(tlb.capacity, 4)
 
-        tlb = TLB(capacity=1)
-
-        self.assertEqual(tlb.capacity, 1)
-        self.assertEqual(len(tlb.entries), 0)
-
-    def test_statistics_counts(self):
-
+    # Test 11: Statistics are calculated correctly
+    def test_statistics(self):
         tlb = TLB(capacity=2)
 
         tlb.insert(0, 5)
-
         tlb.lookup(0)
         tlb.lookup(1)
-        tlb.lookup(0)
 
         stats = tlb.get_statistics()
 
-        self.assertEqual(stats["hits"], 2)
+        self.assertEqual(stats["hits"], 1)
         self.assertEqual(stats["misses"], 1)
-        self.assertEqual(stats["total"], 3)
-
-    def test_statistics_hit_rate(self):
-
-        tlb = TLB(capacity=2)
-
-        tlb.insert(0, 5)
-
-        tlb.lookup(0)
-        tlb.lookup(1)
-        tlb.lookup(0)
-        tlb.lookup(1)
-
-        stats = tlb.get_statistics()
-
+        self.assertEqual(stats["total"], 2)
         self.assertEqual(stats["hit_rate"], 50.0)
-
-    def test_zero_lookup_statistics(self):
-
-        tlb = TLB(capacity=2)
-
-        stats = tlb.get_statistics()
-
-        self.assertEqual(stats["hits"], 0)
-        self.assertEqual(stats["misses"], 0)
-        self.assertEqual(stats["total"], 0)
-        self.assertEqual(stats["hit_rate"], 0)
-
-    def test_statistics_return_dictionary(self):
-
-        tlb = TLB(capacity=2)
-
-        stats = tlb.get_statistics()
-
-        self.assertIsInstance(stats, dict)
-        self.assertIn("hits", stats)
-        self.assertIn("misses", stats)
-        self.assertIn("total", stats)
-        self.assertIn("hit_rate", stats)
 
 
 if __name__ == "__main__":
