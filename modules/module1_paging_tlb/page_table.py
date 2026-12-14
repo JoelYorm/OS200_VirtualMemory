@@ -9,6 +9,23 @@ class PageTable:
         self.entries = {}
 
     def map_page(self, virtual_page, physical_frame):
+
+        # Validate virtual page number
+        if (
+            isinstance(virtual_page, bool)
+            or not isinstance(virtual_page, int)
+            or virtual_page < 0
+        ):
+            raise ValueError("Virtual page must be a non-negative integer")
+
+        # Validate physical frame number
+        if (
+            isinstance(physical_frame, bool)
+            or not isinstance(physical_frame, int)
+            or physical_frame < 0
+        ):
+            raise ValueError("Physical frame must be a non-negative integer")
+
         self.entries[virtual_page] = physical_frame
 
     def get_frame(self, virtual_page):

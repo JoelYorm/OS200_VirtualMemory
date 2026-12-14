@@ -54,5 +54,40 @@ class TestAddressTranslation(unittest.TestCase):
             self.translator.translate(-100)
 
 
+class TestPageTableValidation(unittest.TestCase):
+
+    def setUp(self):
+        self.page_table = PageTable()
+
+    def test_valid_page_mapping(self):
+        self.page_table.map_page(2, 7)
+
+        self.assertEqual(self.page_table.get_frame(2), 7)
+
+    def test_negative_virtual_page(self):
+        with self.assertRaises(ValueError):
+            self.page_table.map_page(-1, 5)
+
+    def test_negative_physical_frame(self):
+        with self.assertRaises(ValueError):
+            self.page_table.map_page(1, -5)
+
+    def test_invalid_virtual_page_type(self):
+        invalid_pages = [1.5, "2", True]
+
+        for page in invalid_pages:
+            with self.subTest(page=page):
+                with self.assertRaises(ValueError):
+                    self.page_table.map_page(page, 5)
+
+    def test_invalid_physical_frame_type(self):
+        invalid_frames = [1.5, "5", True]
+
+        for frame in invalid_frames:
+            with self.subTest(frame=frame):
+                with self.assertRaises(ValueError):
+                    self.page_table.map_page(1, frame)
+
+
 if __name__ == "__main__":
     unittest.main()
