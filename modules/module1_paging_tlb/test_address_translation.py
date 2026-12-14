@@ -118,5 +118,97 @@ class TestPageTableValidation(unittest.TestCase):
                     self.page_table.map_page(1, frame)
 
 
+class TestJSONInputValidation(unittest.TestCase):
+
+    def setUp(self):
+        from main import validate_input_data
+
+        self.validate = validate_input_data
+
+        self.valid_data = {
+            "page_size": 1024,
+            "tlb_capacity": 4,
+            "page_table": [
+                {"virtual_page": 0, "physical_frame": 5},
+                {"virtual_page": 1, "physical_frame": 2}
+            ],
+            "test_addresses": [0, 2500, 2600]
+        }
+
+    def test_valid_input(self):
+        self.assertTrue(self.validate(self.valid_data))
+
+    def test_missing_required_field(self):
+        data = self.valid_data.copy()
+        del data["page_size"]
+
+        with self.assertRaises(ValueError):
+            self.validate(data)
+
+    def test_invalid_page_size(self):
+        for value in [0, -1, 1.5, "1024", True]:
+            with self.subTest(value=value):
+                data = self.valid_data.copy()
+                data["page_size"] = value
+
+                with self.assertRaises(ValueError):
+                    self.validate(data)
+
+    def test_invalid_tlb_capacity(self):
+        for value in [0, -1, 2.5, "4", True]:
+            with self.subTest(value=value):
+                data = self.valid_data.copy()
+                data["tlb_capacity"] = value
+
+                with self.assertRaises(ValueError):
+                    self.validate(data)
+
+    def test_page_table_must_be_list(self):
+        data = self.valid_data.copy()
+        data["page_table"] = {}
+
+        with self.assertRaises(ValueError):
+            self.validate(data)
+
+    def test_missing_page_mapping_field(self):
+        data = self.valid_data.copy()
+        data["page_table"] = [
+            {"virtual_page": 0}
+        ]
+
+        with self.assertRaises(ValueError):
+            self.validate(data)
+
+    def test_duplicate_virtual_page(self):
+        data = self.valid_data.copy()
+        data["page_table"] = [
+            {"virtual_page": 0, "physical_frame": 5},
+            {"virtual_page": 0, "physical_frame": 7}
+        ]
+
+        with self.assertRaises(ValueError):
+            self.validate(data)
+
+    def test_invalid_test_addresses(self):
+        for address in [-1, 1.5, "2500", True, None]:
+            with self.subTest(address=address):
+                data = self.valid_data.copy()
+                data["test_addresses"] = [address]
+
+                with self.assertRaises(ValueError):
+                    self.validate(data)
+
+    def test_test_addresses_must_be_list(self):
+        data = self.valid_data.copy()
+        data["test_addresses"] = 2500
+
+        with self.assertRaises(ValueError):
+            self.validate(data)
+
+    def test_input_must_be_dictionary(self):
+        with self.assertRaises(ValueError):
+            self.validate([1024, 4])
+
+
 if __name__ == "__main__":
     unittest.main()
