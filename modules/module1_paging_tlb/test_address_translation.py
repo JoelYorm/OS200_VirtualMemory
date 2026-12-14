@@ -53,6 +53,35 @@ class TestAddressTranslation(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.translator.translate(-100)
 
+    def test_invalid_address_types(self):
+
+        invalid_addresses = [1.5, "2500", True, None]
+
+        for address in invalid_addresses:
+            with self.subTest(address=address):
+                with self.assertRaises(ValueError):
+                    self.translator.translate(address)
+
+    def test_invalid_page_sizes(self):
+
+        invalid_sizes = [0, -1, 1.5, "1024", True]
+
+        for size in invalid_sizes:
+            with self.subTest(size=size):
+                with self.assertRaises(ValueError):
+                    AddressTranslator(
+                        self.page_table,
+                        self.tlb,
+                        page_size=size
+                    )
+
+    def test_valid_zero_address(self):
+
+        result = self.translator.translate(0)
+
+        self.assertEqual(result, 5120)
+
+
 
 class TestPageTableValidation(unittest.TestCase):
 

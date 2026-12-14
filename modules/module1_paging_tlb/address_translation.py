@@ -11,8 +11,13 @@ class AddressTranslator:
 
     def __init__(self, page_table, tlb, page_size=1024):
 
-        if page_size <= 0:
-            raise ValueError("Page size must be greater than zero")
+        # Validate page size
+        if (
+            isinstance(page_size, bool)
+            or not isinstance(page_size, int)
+            or page_size <= 0
+        ):
+            raise ValueError("Page size must be a positive integer")
 
         self.page_table = page_table
         self.tlb = tlb
@@ -22,8 +27,15 @@ class AddressTranslator:
 
     def translate(self, virtual_address):
 
-        if virtual_address < 0:
-            raise ValueError("Virtual address cannot be negative")
+        # Validate virtual address
+        if (
+            isinstance(virtual_address, bool)
+            or not isinstance(virtual_address, int)
+            or virtual_address < 0
+        ):
+            raise ValueError(
+                "Virtual address must be a non-negative integer"
+            )
 
         virtual_page = virtual_address // self.page_size
         offset = virtual_address % self.page_size
