@@ -2,7 +2,8 @@ import unittest
 
 from modules.beladys_anomaly import (
     compare_fifo_frames,
-    find_beladys_anomaly
+    find_beladys_anomaly,
+    save_fifo_fault_graph
 )
 
 
@@ -43,5 +44,90 @@ class TestBeladysAnomaly(unittest.TestCase):
             compare_fifo_frames(self.pages, 0)
 
 
+    def test_empty_results(self):
+        anomalies = find_beladys_anomaly([])
+
+        self.assertEqual(anomalies, [])
+
+    def test_invalid_results_type(self):
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly("invalid")
+
+    def test_missing_result_keys(self):
+        results = [
+            {"frames": 1}
+        ]
+
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)
+
+    def test_negative_page_faults(self):
+        results = [
+            {"frames": 1, "page_faults": -5}
+        ]
+
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)  
+
+    def test_non_dictionary_result(self):
+        results = ["invalid"]
+
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)
+
+    def test_invalid_frame_value(self):
+        results = [
+            {"frames": 0, "page_faults": 5}
+        ]
+
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)  
+
+    def test_non_consecutive_frame_counts(self):
+        results = [
+            {"frames": 1, "page_faults": 5},
+            {"frames": 3, "page_faults": 7}
+        ]
+
+        with self.assertRaises(ValueError):
+            find_beladys_anomaly(results)
+
+    def test_empty_graph_results(self):
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph([])
+    
+    def test_graph_missing_result_keys(self):
+        results = [
+            {"frames": 1}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
+
+    def test_graph_negative_page_faults(self):
+        results = [
+            {"frames": 1, "page_faults": -5}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
+    
+    def test_graph_invalid_frame_count(self):
+        results = [
+            {"frames": 0, "page_faults": 5}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)        
+    
+    def test_graph_non_consecutive_frame_counts(self):
+        results = [
+            {"frames": 1, "page_faults": 12},
+            {"frames": 3, "page_faults": 9}
+        ]
+
+        with self.assertRaises(ValueError):
+            save_fifo_fault_graph(results)
+    
 if __name__ == "__main__":
     unittest.main()
