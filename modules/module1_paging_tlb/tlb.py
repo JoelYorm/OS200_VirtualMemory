@@ -32,9 +32,6 @@ class TLB:
 
     def insert(self, virtual_page, physical_frame):
 
-        if self.capacity <= 0:
-            raise ValueError("TLB capacity must be greater than zero")
-
         if virtual_page in self.entries:
             return
 
@@ -52,7 +49,7 @@ class TLB:
         for page, frame in self.entries.items():
             print(f"Virtual Page {page} -> Frame {frame}")
 
-    def statistics(self):
+    def get_statistics(self):
 
         total = self.hits + self.misses
 
@@ -61,11 +58,22 @@ class TLB:
             if total else 0
         )
 
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "total": total,
+            "hit_rate": round(hit_rate, 2)
+        }
+
+    def statistics(self):
+
+        stats = self.get_statistics()
+
         print("\nTLB STATISTICS")
         print("--------------------------")
-        print("Hits:", self.hits)
-        print("Misses:", self.misses)
-        print("Hit Rate:", round(hit_rate, 2), "%")
+        print("Hits:", stats["hits"])
+        print("Misses:", stats["misses"])
+        print("Hit Rate:", stats["hit_rate"], "%")
 
 
 if __name__ == "__main__":

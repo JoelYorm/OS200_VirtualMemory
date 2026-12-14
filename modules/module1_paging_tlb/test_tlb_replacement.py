@@ -46,5 +46,60 @@ class TestTLBReplacement(unittest.TestCase):
         self.assertEqual(tlb.capacity, 1)
         self.assertEqual(len(tlb.entries), 0)
 
+    def test_statistics_counts(self):
+
+        tlb = TLB(capacity=2)
+
+        tlb.insert(0, 5)
+
+        tlb.lookup(0)
+        tlb.lookup(1)
+        tlb.lookup(0)
+
+        stats = tlb.get_statistics()
+
+        self.assertEqual(stats["hits"], 2)
+        self.assertEqual(stats["misses"], 1)
+        self.assertEqual(stats["total"], 3)
+
+    def test_statistics_hit_rate(self):
+
+        tlb = TLB(capacity=2)
+
+        tlb.insert(0, 5)
+
+        tlb.lookup(0)
+        tlb.lookup(1)
+        tlb.lookup(0)
+        tlb.lookup(1)
+
+        stats = tlb.get_statistics()
+
+        self.assertEqual(stats["hit_rate"], 50.0)
+
+    def test_zero_lookup_statistics(self):
+
+        tlb = TLB(capacity=2)
+
+        stats = tlb.get_statistics()
+
+        self.assertEqual(stats["hits"], 0)
+        self.assertEqual(stats["misses"], 0)
+        self.assertEqual(stats["total"], 0)
+        self.assertEqual(stats["hit_rate"], 0)
+
+    def test_statistics_return_dictionary(self):
+
+        tlb = TLB(capacity=2)
+
+        stats = tlb.get_statistics()
+
+        self.assertIsInstance(stats, dict)
+        self.assertIn("hits", stats)
+        self.assertIn("misses", stats)
+        self.assertIn("total", stats)
+        self.assertIn("hit_rate", stats)
+
+
 if __name__ == "__main__":
     unittest.main()
