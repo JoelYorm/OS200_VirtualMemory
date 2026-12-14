@@ -19,7 +19,31 @@ class TLB:
         self.hits = 0
         self.misses = 0
 
+    def _validate_page_number(self, virtual_page):
+
+        if (
+            isinstance(virtual_page, bool)
+            or not isinstance(virtual_page, int)
+            or virtual_page < 0
+        ):
+            raise ValueError(
+                "Virtual page must be a non-negative integer"
+            )
+
+    def _validate_frame_number(self, physical_frame):
+
+        if (
+            isinstance(physical_frame, bool)
+            or not isinstance(physical_frame, int)
+            or physical_frame < 0
+        ):
+            raise ValueError(
+                "Physical frame must be a non-negative integer"
+            )
+
     def lookup(self, virtual_page):
+
+        self._validate_page_number(virtual_page)
 
         if virtual_page in self.entries:
             self.hits += 1
@@ -31,6 +55,9 @@ class TLB:
         return None
 
     def insert(self, virtual_page, physical_frame):
+
+        self._validate_page_number(virtual_page)
+        self._validate_frame_number(physical_frame)
 
         if virtual_page in self.entries:
             return

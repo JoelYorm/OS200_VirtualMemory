@@ -112,5 +112,62 @@ class TestTLBReplacement(unittest.TestCase):
         self.assertEqual(stats["hit_rate"], 50.0)
 
 
+    # Test 12: Negative virtual page is rejected
+    def test_negative_virtual_page_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(-1, 5)
+
+    # Test 13: Negative physical frame is rejected
+    def test_negative_physical_frame_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(0, -5)
+
+    # Test 14: Decimal virtual page is rejected
+    def test_decimal_virtual_page_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(1.5, 5)
+
+    # Test 15: Decimal physical frame is rejected
+    def test_decimal_physical_frame_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(0, 2.5)
+
+    # Test 16: Boolean virtual page is rejected
+    def test_boolean_virtual_page_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(True, 5)
+
+    # Test 17: Boolean physical frame is rejected
+    def test_boolean_physical_frame_is_invalid(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.insert(0, True)
+
+    # Test 18: Invalid lookup argument is rejected
+    def test_invalid_lookup_page_is_rejected(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.lookup(-1)
+
+    # Test 19: String lookup argument is rejected
+    def test_string_lookup_page_is_rejected(self):
+        tlb = TLB(capacity=2)
+
+        with self.assertRaises(ValueError):
+            tlb.lookup("2")
+
+
 if __name__ == "__main__":
     unittest.main()
