@@ -30,6 +30,21 @@ class TestTLBReplacement(unittest.TestCase):
         # TLB must not exceed its capacity
         self.assertEqual(len(tlb.entries), 2)
 
+    def test_invalid_capacity(self):
+
+        invalid_capacities = [0, -1, 1.5, "4", True]
+
+        for capacity in invalid_capacities:
+            with self.subTest(capacity=capacity):
+                with self.assertRaises(ValueError):
+                    TLB(capacity=capacity)
+
+    def test_valid_capacity(self):
+
+        tlb = TLB(capacity=1)
+
+        self.assertEqual(tlb.capacity, 1)
+        self.assertEqual(len(tlb.entries), 0)
 
 if __name__ == "__main__":
     unittest.main()

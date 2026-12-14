@@ -6,6 +6,14 @@
 class TLB:
 
     def __init__(self, capacity=4):
+
+        if (
+            isinstance(capacity, bool)
+            or not isinstance(capacity, int)
+            or capacity <= 0
+        ):
+            raise ValueError("TLB capacity must be a positive integer")
+
         self.capacity = capacity
         self.entries = {}
         self.hits = 0
