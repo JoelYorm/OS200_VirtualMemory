@@ -210,5 +210,80 @@ class TestJSONInputValidation(unittest.TestCase):
             self.validate([1024, 4])
 
 
+class TestJSONFileLoading(unittest.TestCase):
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from main import run_simulator
+
+        self.temp_directory = tempfile.TemporaryDirectory()
+        self.test_folder = Path(self.temp_directory.name)
+        self.run_simulator = run_simulator
+
+    def tearDown(self):
+        self.temp_directory.cleanup()
+
+    def test_missing_json_file(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        missing_file = self.test_folder / "missing.json"
+        output = StringIO()
+
+        with patch("main.display_visualization") as mock_visualization:
+            with redirect_stdout(output):
+                self.run_simulator(missing_file)
+
+        self.assertIn("Input file not found", output.getvalue())
+        mock_visualization.assert_not_called()
+
+    def test_malformed_json_file(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        invalid_file = self.test_folder / "malformed.json"
+        invalid_file.write_text("{ invalid json }", encoding="utf-8")
+
+        output = StringIO()
+
+        with patch("main.display_visualization") as mock_visualization:
+            with redirect_stdout(output):
+                self.run_simulator(invalid_file)
+
+        self.assertIn("Invalid JSON file", output.getvalue())
+        mock_visualization.assert_not_called()
+
+    def test_invalid_json_configuration(self):
+        import json
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+
+        invalid_file = self.test_folder / "invalid_config.json"
+
+        invalid_data = {
+            "tlb_capacity": 4,
+            "page_table": [],
+            "test_addresses": [100]
+        }
+
+        invalid_file.write_text(
+            json.dumps(invalid_data),
+            encoding="utf-8"
+        )
+
+        output = StringIO()
+
+        with patch("main.display_visualization") as mock_visualization:
+            with redirect_stdout(output):
+                self.run_simulator(invalid_file)
+
+        self.assertIn("Missing required field: page_size", output.getvalue())
+        mock_visualization.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
