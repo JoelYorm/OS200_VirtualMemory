@@ -8,6 +8,8 @@ The project demonstrates important virtual memory management concepts, including
 
 The application provides step-by-step simulation results, performance statistics, and graphical visualizations to help users understand how operating systems manage memory.
 
+The simulator integrates three modules into one central application, allowing users to select and run each module independently.
+
 ## 2. Project Objectives
 
 The main objectives are to:
@@ -17,8 +19,9 @@ The main objectives are to:
 - Implement different page replacement algorithms.
 - Calculate page faults and page hits.
 - Compare the performance of replacement algorithms.
+- Demonstrate Belady's anomaly using FIFO page replacement.
 - Display step-by-step frame changes.
-- Provide graphical comparisons.
+- Provide graphical visualizations of simulation results.
 - Test the correctness of the implemented modules.
 
 ## 3. Project Members and Responsibilities
@@ -35,24 +38,26 @@ Each member is responsible for implementing, testing, documenting, and explainin
 
 ### Module 1: Paging Address Translation with TLB
 
-Implemented by Prince Yirenkyi.
+**Implemented by Prince Yirenkyi.**
 
 Features include:
 
 - Logical address translation.
 - Page table implementation.
-- TLB simulation.
+- Translation Lookaside Buffer (TLB) simulation.
 - TLB hit and miss tracking.
 - Physical address calculation.
 - Page fault handling.
 - Graphical visualization of translation results.
 - Configurable page size and TLB capacity using JSON input.
+- Input validation and error handling.
+- TLB performance statistics.
 
 ### Module 2: Page Replacement Algorithms
 
-Implemented by Kwame Joel Yorm.
+**Implemented by Kwame Joel Yorm.**
 
-The module includes:
+The module implements four page replacement algorithms:
 
 1. **FIFO (First-In, First-Out):** Replaces the page that entered memory first.
 2. **LRU (Least Recently Used):** Replaces the page that has not been used for the longest time.
@@ -68,26 +73,55 @@ Other features include:
 - Fault rate and hit rate calculations.
 - Algorithm performance comparison.
 - Graphical comparison using Matplotlib.
-- Unit testing using Python's unittest framework.
+- Unit testing using Python's `unittest` framework.
 
 ### Module 3: Belady's Anomaly
 
-Implemented by Abitty Samuel Kekeli.
+**Implemented by Abitty Samuel Kekeli.**
+
+This module demonstrates Belady's anomaly using the FIFO page replacement algorithm.
 
 Features include:
 
-- Simulation of FIFO page replacement with different frame counts.
-- Calculation of page faults for each frame count.
+- A predefined page reference sequence.
+- User-selected maximum number of frames to test.
+- FIFO page fault calculation for different frame counts.
 - Detection of Belady's anomaly.
-- Step-by-step frame simulation.
-- Graphical visualization of page faults against frame counts.
+- Identification of cases where increasing the number of frames increases page faults.
+- Step-by-step FIFO frame table.
+- Page fault and page hit totals.
+- Graphical visualization of page faults against the number of frames.
+
+The module uses the following page reference sequence:
+
+```text
+[1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+```
+
+For this sequence, the simulation demonstrates:
+
+| Number of Frames | FIFO Page Faults |
+| ---------------: | ---------------: |
+|                1 |               12 |
+|                2 |               12 |
+|                3 |                9 |
+|                4 |               10 |
+
+The results demonstrate Belady's anomaly because increasing the number of frames from 3 to 4 increases the number of page faults from 9 to 10.
 
 ## 5. Project Folder Structure
+
+The integrated project is organized as follows:
 
 ```text
 OS200_VirtualMemory/
 |
 |-- data/
+|   |-- test_case_1.json
+|   |-- test_case_2.json
+|   |-- test_case_3.json
+|   |-- belady_anomaly.json
+|
 |-- modules/
 |   |-- module1_paging_tlb/
 |   |   |-- inputs/
@@ -98,12 +132,21 @@ OS200_VirtualMemory/
 |   |   |-- visualization.py
 |   |   |-- test_address_translation.py
 |   |   |-- test_tlb_replacement.py
+|   |   |-- README.md
 |   |
 |   |-- input_loader.py
 |   |-- page_replacement.py
-|   |
+|   |-- beladys_anomaly.py
+|
 |-- tests/
+|   |-- test_replacement.py
+|   |-- test_beladys_anomaly.py
+|
 |-- main.py
+|-- hand_worked_example.md
+|-- page_fault_comparison_case_1.png
+|-- page_fault_comparison_case_2.png
+|-- page_fault_comparison_case_3.png
 |-- README.md
 |-- .gitignore
 ```
@@ -152,32 +195,44 @@ Start the central application using:
 python main.py
 ```
 
-The central menu provides these options:
+The central menu provides the following options:
 
-1. **Paging Address Translation with TLB**
-   - Runs Module 1.
-   - Displays address translation results and TLB statistics.
-   - Opens the Module 1 visualization.
+### Option 1: Paging Address Translation with TLB
 
-2. **Page Replacement Algorithms**
-   - Runs Module 2.
-   - Allows the user to select a test case.
-   - Allows the user to change the number of frames.
-   - Displays FIFO, LRU, Optimal, and Clock results.
-   - Generates page fault comparison charts.
+- Runs Module 1.
+- Demonstrates virtual address translation.
+- Displays page table and TLB operations.
+- Shows TLB hits and misses.
+- Calculates physical addresses.
+- Opens the Module 1 visualization.
 
-3. **Belady's Anomaly Analysis**
-   - Runs Module 3.
-   - Compares page faults across different frame counts.
-   - Detects whether increasing frames increases page faults.
-   - Displays the step-by-step simulation and graph.
+### Option 2: Page Replacement Algorithms
 
-4. **Exit**
-   - Closes the simulator.
+- Runs Module 2.
+- Allows the user to select a JSON test case.
+- Allows the user to change the number of frames.
+- Displays FIFO, LRU, Optimal, and Clock results.
+- Shows step-by-step frame changes.
+- Calculates page faults, page hits, fault rates, and hit rates.
+- Generates page fault comparison charts.
+
+### Option 3: Belady's Anomaly Analysis
+
+- Runs Module 3.
+- Displays the page reference sequence.
+- Allows the user to select the maximum number of frames to test.
+- Calculates FIFO page faults for different frame counts.
+- Detects and reports Belady's anomaly when it occurs.
+- Displays a step-by-step FIFO frame table.
+- Generates a graph showing page faults against the number of frames.
+
+### Option 0: Exit
+
+Closes the simulator.
 
 ## 9. Running Unit Tests
 
-The project uses Python's built-in unittest framework.
+The project uses Python's built-in `unittest` framework.
 
 ### Shared Project Tests
 
@@ -187,23 +242,53 @@ Run:
 python -m unittest discover -s tests -v
 ```
 
-At the latest integration checkpoint, these tests reported **25 passing tests**.
+At the latest confirmed integration checkpoint, this test suite reported **25 passing tests**.
+
+These tests cover:
+
+- Page replacement algorithms.
+- Input loading and validation.
+- Belady's anomaly detection.
+- FIFO frame comparison.
+- Invalid frame count handling.
+- Cases where Belady's anomaly does not occur.
 
 ### Module 1 Tests
 
 Run:
 
 ```bash
-python -m unittest discover -s modules/module1_paging_tlb -v
+python -m unittest discover -s modules/module1_paging_tlb -p "test_*.py" -v
 ```
 
-At the latest integration checkpoint, these tests reported **5 passing tests**.
+At the latest confirmed checkpoint, this test suite reported **49 passing tests**.
 
-The two test suites therefore reported **30 passing tests in total**, with no failures or errors.
+These tests cover:
+
+- Correct physical address calculation.
+- Invalid address handling.
+- Page fault handling.
+- TLB hit and miss functionality.
+- FIFO TLB replacement.
+- TLB input validation.
+- Page table validation.
+- JSON input validation.
+- Translation result recording.
+- TLB statistics reporting.
+
+### Overall Test Results
+
+| Test Suite           | Passing Tests |
+| -------------------- | ------------: |
+| Shared Project Tests |            25 |
+| Module 1             |            49 |
+| **Total**            |        **74** |
+
+All 74 tests passed when the two test suites were executed separately at the latest confirmed checkpoint.
 
 ## 10. Test Cases
 
-The project includes multiple test cases for address translation and page replacement.
+### Module 1
 
 Module 1 includes JSON inputs for:
 
@@ -211,17 +296,34 @@ Module 1 includes JSON inputs for:
 - Different page sizes and TLB capacities.
 - Boundary addresses and page faults.
 
+### Module 2
+
 Module 2 includes three test cases:
 
 - Basic page replacement.
 - A page sequence that demonstrates differences between replacement algorithms.
 - An edge case involving one frame and repeated pages.
 
-Module 3 includes a page-reference sequence used to demonstrate Belady's anomaly.
+### Module 3
 
-## 11. Performance Comparison
+Module 3 uses `belady_anomaly.json` to provide a page reference sequence for demonstrating Belady's anomaly.
 
-Module 2 compares the algorithms using total page faults, total page hits, page fault rate, and page hit rate.
+## 11. Hand-Worked Example
+
+The file `hand_worked_example.md` contains manual, step-by-step calculations for the four page replacement algorithms.
+
+It includes:
+
+- Frame contents.
+- Page faults.
+- Page hits.
+- Performance rates.
+
+These calculations provide a manual reference for understanding and checking the simulation results.
+
+## 12. Performance Comparison
+
+Module 2 compares the four page replacement algorithms using total page faults, total page hits, page fault rate, and page hit rate.
 
 For test case 2 using three frames, the results are:
 
@@ -232,13 +334,21 @@ For test case 2 using three frames, the results are:
 | Optimal   |           7 |         6 |     53.85% |   46.15% |
 | Clock     |           9 |         4 |     69.23% |   30.77% |
 
-## 12. Belady's Anomaly Results
+The results show that Optimal Page Replacement produces the fewest page faults for this particular test case.
 
-The integrated Module 3 simulation demonstrated Belady's anomaly using the reference sequence:
+Matplotlib is used to generate graphical comparisons of page faults.
 
-`[1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]`
+## 13. Belady's Anomaly Results
 
-The FIFO results were:
+Module 3 demonstrates how FIFO can produce more page faults even when the number of available frames increases.
+
+Using the reference sequence:
+
+```text
+[1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+```
+
+The FIFO results are:
 
 | Number of Frames | Page Faults |
 | ---------------: | ----------: |
@@ -248,20 +358,34 @@ The FIFO results were:
 |                4 |          10 |
 |                5 |           5 |
 
-The results show that increasing the number of frames from 3 to 4 increased page faults from 9 to 10. This demonstrates Belady's anomaly.
+The results show that increasing the number of frames from 3 to 4 increases page faults from 9 to 10. This demonstrates Belady's anomaly.
 
-## 13. Version Control and Collaboration
+A graph is generated to visualize the relationship between the number of frames and the number of FIFO page faults.
+
+## 14. Version Control and Collaboration
 
 Git and GitHub are used to manage the project source code and group contributions.
 
-Each member works on assigned development tasks. Changes are shared through GitHub branches and pull requests for review and integration.
+The project is maintained in a shared GitHub repository. Members contribute to their assigned modules, and changes are shared through branches and pull requests for review and integration.
 
 Repository:
 
 https://github.com/JoelYorm/OS200_VirtualMemory
 
-## 14. Conclusion
+The three modules have been integrated into the central application.
+
+## 15. Conclusion
 
 The Virtual Memory Simulator provides a practical demonstration of important operating system memory management concepts.
 
-The integrated application includes paging with TLB, four page replacement algorithms, and Belady's anomaly analysis. Testing and graphical visualization help demonstrate the behaviour and performance of the implemented modules.
+The integrated application contains three modules:
+
+1. Paging Address Translation with TLB.
+2. Page Replacement Algorithms.
+3. Belady's Anomaly Analysis.
+
+The simulator demonstrates address translation, TLB operations, four page replacement algorithms, page fault and hit calculations, and Belady's anomaly.
+
+Step-by-step simulation tables, performance statistics, graphical visualizations, and unit tests help users understand and evaluate the behaviour of the implemented memory management techniques.
+
+At the latest confirmed integration checkpoint, the two test suites reported a combined total of 74 passing tests.
