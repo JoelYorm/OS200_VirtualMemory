@@ -91,6 +91,7 @@ Features include:
 - Step-by-step FIFO frame table.
 - Page fault and page hit totals.
 - Graphical visualization of page faults against the number of frames.
+- Graphical highlighting of Belady's anomaly points.
 
 The module uses the following page reference sequence:
 
@@ -225,6 +226,7 @@ The central menu provides the following options:
 - Detects and reports Belady's anomaly when it occurs.
 - Displays a step-by-step FIFO frame table.
 - Generates a graph showing page faults against the number of frames.
+- Highlights Belady's anomaly points on the graph.
 
 ### Option 0: Exit
 
@@ -242,7 +244,7 @@ Run:
 python -m unittest discover -s tests -v
 ```
 
-At the latest confirmed integration checkpoint, this test suite reported **25 passing tests**.
+The shared project test suite currently reports **37 passing tests**.
 
 These tests cover:
 
@@ -252,6 +254,7 @@ These tests cover:
 - FIFO frame comparison.
 - Invalid frame count handling.
 - Cases where Belady's anomaly does not occur.
+- Graph input validation and edge cases.
 
 ### Module 1 Tests
 
@@ -261,7 +264,7 @@ Run:
 python -m unittest discover -s modules/module1_paging_tlb -p "test_*.py" -v
 ```
 
-At the latest confirmed checkpoint, this test suite reported **49 passing tests**.
+The Module 1 test suite currently reports **49 passing tests**.
 
 These tests cover:
 
@@ -280,11 +283,11 @@ These tests cover:
 
 | Test Suite           | Passing Tests |
 | -------------------- | ------------: |
-| Shared Project Tests |            25 |
+| Shared Project Tests |            37 |
 | Module 1             |            49 |
-| **Total**            |        **74** |
+| **Total**            |        **86** |
 
-All 74 tests passed when the two test suites were executed separately at the latest confirmed checkpoint.
+Both test suites passed during the latest verification, with **86 tests passing in total**.
 
 ## 10. Test Cases
 
@@ -360,7 +363,7 @@ The FIFO results are:
 
 The results show that increasing the number of frames from 3 to 4 increases page faults from 9 to 10. This demonstrates Belady's anomaly.
 
-A graph is generated to visualize the relationship between the number of frames and the number of FIFO page faults.
+A graph is generated to visualize the relationship between the number of frames and the number of FIFO page faults, with the anomaly points highlighted.
 
 ## 14. Version Control and Collaboration
 
@@ -388,4 +391,4 @@ The simulator demonstrates address translation, TLB operations, four page replac
 
 Step-by-step simulation tables, performance statistics, graphical visualizations, and unit tests help users understand and evaluate the behaviour of the implemented memory management techniques.
 
-At the latest confirmed integration checkpoint, the two test suites reported a combined total of 74 passing tests.
+The latest verification confirmed that the two test suites passed a combined total of **86 tests**.
